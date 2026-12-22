@@ -9,7 +9,11 @@ CORS(app)
 
 
 def get_db():
-    return mysql.connector.connect(**DB_CONFIG)
+    try:
+        return mysql.connector.connect(**DB_CONFIG)
+    except mysql.connector.Error as err:
+        print(f"❌ DB CONNECTION ERROR: {err}")
+        raise
 
 def hash_password(password):
     return hashlib.sha256(password.encode()).hexdigest()
