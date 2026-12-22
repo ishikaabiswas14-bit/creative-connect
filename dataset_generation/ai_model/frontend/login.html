@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - Creative Connect</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="bg-animation">
+        <div class="gradient-blob blob-1"></div>
+        <div class="gradient-blob blob-2"></div>
+        <div class="gradient-blob blob-3"></div>
+    </div>
+
+    <div class="auth-page">
+        <div class="auth-card glass">
+            <div style="text-align: center; margin-bottom: 32px;">
+                <div class="logo-icon" style="margin: 0 auto 16px; width: 56px; height: 56px; font-size: 1.6rem;">🎵</div>
+                <h2>Welcome Back</h2>
+                <p class="auth-subtitle">Login to continue to Creative Connect</p>
+            </div>
+
+            <input type="email" class="auth-input" id="loginEmail" placeholder="Email" required>
+            <input type="password" class="auth-input" id="loginPassword" placeholder="Password" required>
+            <button class="auth-btn" onclick="login()">Login</button>
+            <p class="auth-link">Don't have an account? <a href="register.html">Register</a></p>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script>
+        async function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                showToast('Please fill all fields', 'warning');
+                return;
+            }
+
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+                if (data.status === 'success') {
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    showToast('✅ Login successful!', 'success');
+                    setTimeout(() => window.location.href = 'dashboard.html', 1000);
+                } else {
+                    showToast('❌ Login failed: ' + data.message, 'error');
+                }
+            } catch (error) {
+                showToast('⚠️ Error connecting to server', 'error');
+            }
+        }
+
+        function showToast(msg, type = 'info') {
+            const c = document.getElementById('toast-container');
+            const t = document.createElement('div');
+            t.className = `toast ${type}`;
+            t.innerHTML = `<span>${msg}</span>`;
+            c.appendChild(t);
+            setTimeout(() => t.remove(), 3000);
+        }
+    </script>
+</body>
+</html>

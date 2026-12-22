@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — Creative Connect</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="dashboard-body">
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="gradient-blob blob-1"></div>
+        <div class="gradient-blob blob-2"></div>
+        <div class="gradient-blob blob-3"></div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">🎵</div>
+            <span>Creative<span class="gradi
+                ent-text">Connect</span></span>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#" class="sidebar-link active" onclick="showPage('overview-page', this)">
+                <i class="fas fa-th-large"></i><span>Overview</span>
+            </a>
+            <a href="#" class="sidebar-link" onclick="showPage('bookings-page', this)">
+                <i class="fas fa-calendar-alt"></i><span>Bookings</span>
+                <span class="badge-count" id="bookingCount">0</span>
+            </a>
+            <a href="#" class="sidebar-link" onclick="showPage('wallet-page', this)">
+                <i class="fas fa-wallet"></i><span>Wallet</span>
+            </a>
+            <a href="#" class="sidebar-link" onclick="showPage('favorites-page', this)">
+                <i class="fas fa-heart"></i><span>Favorites</span>
+            </a>
+            <a href="#" class="sidebar-link" onclick="showPage('analytics-page', this)">
+                <i class="fas fa-chart-line"></i><span>Analytics</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <div class="user-info-sidebar">
+                    <div class="user-name" id="userEmailSidebar">User</div>
+                    <div class="user-role">Venue Owner</div>
+                </div>
+            </div>
+            <button onclick="logout()" class="logout-btn-sidebar">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        
+        <!-- ========================================== -->
+        <!-- 1. OVERVIEW PAGE (Wrap all your existing content) -->
+        <!-- ========================================== -->
+        <div id="overview-page" class="page-content">
+            
+            <!-- Top Bar -->
+            <div class="topbar">
+                <div class="topbar-left">
+                    <h1>Welcome back, <span class="gradient-text" id="userName">User</span> 👋</h1>
+                    <p>Here's what's happening with your bookings today</p>
+                </div>
+                <div class="topbar-right">
+                    <button class="icon-btn" onclick="toggleTheme()" title="Toggle theme">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button class="icon-btn" title="Notifications">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-dot"></span>
+                    </button>
+                    <a href="index.html" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> New Booking
+                    </a>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card stat-card-1">
+                    <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-label">Total Bookings</div>
+                        <div class="stat-number" data-count="0" id="totalBookings">0</div>
+                        <div class="stat-trend"><i class="fas fa-arrow-up"></i> All time</div>
+                    </div>
+                    <div class="stat-decoration"></div>
+                </div>
+
+                <div class="stat-card stat-card-2">
+                    <div class="stat-icon"><i class="fas fa-wallet"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-label">Wallet Balance</div>
+                        <div class="stat-number">₹<span id="walletBalanceStat">0</span></div>
+                        <div class="stat-trend"><i class="fas fa-shield-alt"></i> Secured in escrow</div>
+                    </div>
+                    <div class="stat-decoration"></div>
+                </div>
+
+                <div class="stat-card stat-card-3">
+                    <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-label">Pending</div>
+                        <div class="stat-number" id="pendingCount">0</div>
+                        <div class="stat-trend"><i class="fas fa-hourglass-half"></i> Awaiting confirmation</div>
+                    </div>
+                    <div class="stat-decoration"></div>
+                </div>
+
+                <div class="stat-card stat-card-4">
+                    <div class="stat-icon"><i class="fas fa-star"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-label">Avg Rating</div>
+                        <div class="stat-number">4.7</div>
+                        <div class="stat-trend"><i class="fas fa-thumbs-up"></i> From artists</div>
+                    </div>
+                    <div class="stat-decoration"></div>
+                </div>
+            </div>
+
+        <!-- Charts Row -->
+        <div class="charts-row">
+            
+            <!-- Card 1: Booking Trends (Dynamic Chart.js) -->
+            <div class="chart-card glass">
+                <div class="card-header">
+                    <h3><i class="fas fa-chart-area"></i> Booking Trends</h3>
+                    <select class="mini-select">
+                        <option>Last 6 Months</option>
+                    </select>
+                </div>
+                <!-- The Canvas for Chart.js -->
+                <div style="height: 220px; width: 100%; position: relative;">
+                    <canvas id="bookingTrendsChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Card 2: Booking Categories (Static Donut) -->
+            <div class="chart-card glass">
+                <div class="card-header">
+                    <h3><i class="fas fa-chart-pie"></i> Booking Categories</h3>
+                </div>
+                <div class="donut-container">
+                    <div class="donut-chart">
+                        <div class="donut-center">
+                            <div class="donut-value">5</div>
+                            <div class="donut-label">Total</div>
+                        </div>
+                    </div>
+                    <div class="donut-legend">
+                        <div class="legend-item">
+                            <span class="legend-dot" style="background:#6366f1"></span>
+                            <span>Singer</span>
+                            <span class="legend-value">60%</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-dot" style="background:#ec4899"></span>
+                            <span>DJ</span>
+                            <span class="legend-value">25%</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-dot" style="background:#06b6d4"></span>
+                            <span>Other</span>
+                            <span class="legend-value">15%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+            <!-- Content Row -->
+            <div class="content-row">
+                <div class="content-card glass">
+                    <div class="card-header">
+                        <h3><i class="fas fa-list-check"></i> Recent Bookings</h3>
+                        <a href="#" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                    <div id="bookingsList" class="bookings-list">
+                        <p style="text-align: center; color: var(--text-secondary); padding: 40px 0;">Loading bookings...</p>
+                    </div>
+                </div>
+
+                <div class="content-card glass">
+                    <div class="card-header"><h3><i class="fas fa-clock-rotate-left"></i> Activity</h3></div>
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-dot" style="background:#10b981"></div>
+                            <div class="timeline-content"><div class="timeline-title">Account Created</div><div class="timeline-time">Just now</div></div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-dot" style="background:#6366f1"></div>
+                            <div class="timeline-content"><div class="timeline-title">First Login</div><div class="timeline-time">2 minutes ago</div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div> <!-- ✅ END OF OVERVIEW PAGE -->
+
+        <!-- ========================================== -->
+        <!-- 2. BOOKINGS PAGE -->
+        <!-- ========================================== -->
+        <div id="bookings-page" class="page-content" style="display: none;">
+            <div class="topbar"><div class="topbar-left"><h1>My Bookings 📅</h1><p>Manage all your event bookings</p></div></div>
+            <div class="dashboard-card glass">
+                <h3>All Bookings</h3>
+                <div id="full-bookings-list">
+                    <p style="color: var(--text-secondary);">Loading all bookings...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- WALLET PAGE -->
+        <div id="wallet-page" class="page-content" style="display: none;">
+            <div class="topbar">
+                <div class="topbar-left">
+                    <h1>My Wallet 💰</h1>
+                    <p>Manage your escrow funds</p>
+                </div>
+            </div>
+            <div class="dashboard-card glass" style="display: flex; gap: 40px;">
+                <div>
+                    <h3>Available Balance</h3>
+                    <p style="font-size: 2.5rem; font-weight: bold; color: var(--primary);">
+                        ₹<span id="wallet-balance-text">0</span>
+                    </p>
+                </div>
+                <div>
+                    <h3>Pending in Escrow</h3>
+                    <p style="font-size: 2.5rem; font-weight: bold; color: #f59e0b;">
+                        ₹<span id="wallet-pending-text">0</span>
+                    </p>
+                </div>
+            </div>
+        </div>        
+
+        <!-- ========================================== -->
+        <!-- 4. FAVORITES PAGE -->
+        <!-- ========================================== -->
+        <!-- FAVORITES PAGE -->
+        <div id="favorites-page" class="page-content" style="display: none;">
+            <div class="topbar">
+                <div class="topbar-left"><h1>Favorites ❤️</h1><p>Your saved artists</p></div>
+            </div>
+            <div class="dashboard-card glass">
+                <div id="favorites-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px;">
+                    <p style="color: var(--text-secondary);">Loading favorites...</p>
+                </div>
+            </div>
+        </div>        
+
+        <!-- ========================================== -->
+        <!-- 5. ANALYTICS PAGE -->
+        <!-- ========================================== -->
+        <!-- ANALYTICS PAGE -->
+        <div id="analytics-page" class="page-content" style="display: none;">
+            <div class="topbar">
+                <div class="topbar-left"><h1>Analytics 📊</h1><p>Your booking insights</p></div>
+            </div>
+            <div class="charts-row" style="grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="chart-card glass" style="padding: 20px;">
+                    <h3>Bookings by Category</h3>
+                    <div style="height: 250px; position: relative;">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card glass" style="padding: 20px;">
+                    <h3>Booking Status</h3>
+                    <div style="height: 250px; position: relative;">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast-container"></div>
+
+    <script>
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (!user) window.location.href = 'login.html';
+
+        // Set user info
+        const emailPrefix = user.email.split('@')[0];
+        const displayName = emailPrefix.charAt(0).toUpperCase() + emailPrefix.slice(1);
+        document.getElementById('userName').textContent = displayName;
+        document.getElementById('userEmailSidebar').textContent = user.email;
+        document.getElementById('userAvatar').textContent = displayName.charAt(0).toUpperCase();
+
+        // Theme
+        function initTheme() {
+            const saved = localStorage.getItem('theme');
+            if (saved === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+            updateThemeIcon();
+        }
+        function toggleTheme() {
+            const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+            updateThemeIcon();
+        }
+        function updateThemeIcon() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            document.querySelectorAll('.theme-toggle i, .icon-btn .fa-moon, .icon-btn .fa-sun').forEach(i => {
+                i.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+            });
+        }
+        initTheme();
+
+        // Toast
+        function showToast(msg, type = 'info') {
+            const c = document.getElementById('toast-container');
+            const t = document.createElement('div');
+            t.className = `toast ${type}`;
+            t.innerHTML = `<span>${msg}</span>`;
+            c.appendChild(t);
+            setTimeout(() => t.remove(), 3000);
+        }
+
+        // Animate Number
+        function animateNumber(el, target, duration = 1500) {
+            const start = 0;
+            const step = target / (duration / 16);
+            let current = start;
+            const timer = setInterval(() => {
+                current += step;
+                if (current >= target) {
+                    current = target;
+                    clearInterval(timer);
+                }
+                el.textContent = Math.floor(current);
+            }, 16);
+        }
+
+        // Load Wallet
+        async function loadWallet() {
+            try {
+                const res = await fetch(`/wallet/${user.email}`);
+                const data = await res.json();
+                if (data.status === 'success' && data.wallet) {
+                    const balance = data.wallet.balance || 0;
+                    const pending = data.wallet.pending_amount || 0;
+                    
+                    // Update top stat cards
+                    document.getElementById('walletBalanceStat').textContent = balance.toLocaleString('en-IN');
+                    document.getElementById('pendingCount').textContent = pending.toLocaleString('en-IN');
+                    
+                    // Update the specific Wallet Page
+                    const walletPageBalance = document.getElementById('wallet-balance-text');
+                    const walletPagePending = document.getElementById('wallet-pending-text');
+                    
+                    if (walletPageBalance) walletPageBalance.textContent = balance.toLocaleString('en-IN');
+                    if (walletPagePending) walletPagePending.textContent = pending.toLocaleString('en-IN');
+                }
+            } catch (e) { console.log('Wallet error:', e); }
+        }
+
+        // Load Bookings
+        async function loadBookings() {
+            const container = document.getElementById('bookingsList'); // For Overview Page
+            const fullContainer = document.getElementById('full-bookings-list'); // For Bookings Page
+            
+            try {
+                const res = await fetch(`/bookings/${user.email}`);
+                const data = await res.json();
+                
+                if (data.status === 'success' && data.bookings && data.bookings.length > 0) {
+                    const count = data.bookings.length;
+                    animateNumber(document.getElementById('totalBookings'), count);
+                    document.getElementById('bookingCount').textContent = count;
+                    
+                    const htmlContent = data.bookings.map((b, i) => `
+                        <div class="booking-row" style="animation-delay: ${i * 0.1}s">
+                            <div class="booking-artist">
+                                <div class="artist-avatar">${b.artist_id.charAt(0)}</div>
+                                <div>
+                                    <div class="booking-title">${b.event_type} Event</div>
+                                    <div class="booking-subtitle">Artist ID: ${b.artist_id}</div>
+                                </div>
+                            </div>
+                            <div class="booking-meta">
+                                <div class="booking-date">
+                                    <i class="fas fa-calendar"></i>
+                                    ${new Date(b.event_date).toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'})}
+                                </div>
+                                <div class="booking-amount">₹${b.amount.toLocaleString('en-IN')}</div>
+                                <span class="status-badge status-${b.status.toLowerCase()}">${b.status}</span>
+                                
+                                <button class="btn btn-primary" style="margin-left:10px; font-size:0.8rem; padding:4px 8px;" onclick="openChat(${b.booking_id}, '${user.email === b.artist_id ? b.venue_name : b.artist_id}')">💬 Negotiate</button>
+                                
+                                ${b.status === 'PENDING' ? `
+                                    <button class="btn btn-primary" style="margin-left:5px; font-size:0.8rem; padding:4px 8px; background: #10b981;" onclick="depositFunds(${b.booking_id}, ${b.amount})">💳 Pay Escrow</button>
+                                ` : ''}
+
+                                ${b.status === 'FUNDS_HELD' ? `
+                                    <button class="btn btn-primary" style="margin-left:5px; font-size:0.8rem; padding:4px 8px; background: #8b5cf6;" onclick="completeBooking(${b.booking_id})">✅ Complete</button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `).join('');
+
+                    // Populate both the Overview list and the Bookings Page list
+                    container.innerHTML = htmlContent;
+                    if (fullContainer) fullContainer.innerHTML = htmlContent;
+                    
+                } else {
+                    animateNumber(document.getElementById('totalBookings'), 0);
+                    const emptyHtml = `
+                        <div class="empty-bookings">
+                            <div class="empty-icon-small">📭</div>
+                            <p>No bookings yet</p>
+                            <a href="index.html" class="btn btn-primary" style="margin-top: 16px;">
+                                <i class="fas fa-search"></i> Find Artists
+                            </a>
+                        </div>
+                    `;
+                    container.innerHTML = emptyHtml;
+                    if (fullContainer) fullContainer.innerHTML = '<p style="text-align:center;color:var(--text-secondary);padding:40px 0;">No bookings found.</p>';
+                }
+            } catch (e) {
+                container.innerHTML = '<p style="text-align:center;color:var(--text-secondary);padding:40px 0;">No bookings yet</p>';
+                if (fullContainer) fullContainer.innerHTML = '<p style="text-align:center;color:var(--text-secondary);padding:40px 0;">Error loading bookings.</p>';
+            }
+        }
+
+        async function loadFavorites() {
+            const container = document.getElementById('favorites-list');
+            if (!container) return;
+            
+            try {
+                const res = await fetch(`/favorites/${user.email}`);
+                const data = await res.json();
+                
+                if (data.status === 'success' && data.favorites.length > 0) {
+                    container.innerHTML = data.favorites.map(a => `
+                        <div class="dashboard-card glass" style="padding: 15px; margin:0;">
+                            <h4 style="color: var(--primary); margin-bottom: 5px;">${a.name}</h4>
+                            <p style="font-size: 0.9rem; color: var(--text-secondary);">${a.category} • ${a.city}</p>
+                            <p style="font-size: 0.9rem; color: var(--text-secondary);">⭐ ${a.rating || 'No rating'}</p>
+                            <p style="font-weight: bold; color: var(--text-primary); margin-top:10px;">₹${a.price_min} - ₹${a.price_max}</p>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = '<p style="color: var(--text-secondary);">No favorites saved yet. Go to Discover and click the ❤️ button!</p>';
+                }
+            } catch (e) {
+                console.log(e);
+            }
+        }
+
+        // KEEP THIS! It makes the logout button work.
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = 'login.html';
+        }
+
+        // --- ADD THE DEPOSIT FUNDS FUNCTION HERE ---
+        async function depositFunds(bookingId, amount) {
+            if (!confirm(`Are you sure you want to deposit ₹${amount} into escrow?`)) return;
+            
+            try {
+                const res = await fetch('/wallet/deposit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        booking_id: bookingId, 
+                        venue_email: user.email, 
+                        amount: amount 
+                    })
+                });
+                const data = await res.json();
+                if(data.status === 'success') {
+                    alert('✅ Funds securely held in escrow! Booking Confirmed.');
+                    loadBookings(); // Refresh the dashboard to show new status
+                    loadWallet();
+                } else {
+                    alert('Failed: ' + data.message);
+                }
+            } catch(e) {
+                alert('Error processing payment');
+            }
+        }
+
+                // Complete the booking and release funds
+        async function completeBooking(bookingId) {
+            if (!confirm("Are you sure the event is completed? This will release the escrow funds to the artist.")) return;
+            
+            try {
+                const res = await fetch(`/booking/${bookingId}/complete`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const data = await res.json();
+                
+                if (data.status === 'success') {
+                    alert('✅ Funds successfully released to the artist!');
+                    loadBookings(); // Refresh the booking list
+                    loadWallet();   // Refresh the top wallet cards
+                } else {
+                    alert('Failed: ' + data.message);
+                }
+            } catch (e) {
+                alert('Error connecting to server');
+            }
+        }
+        
+        // --- CHART.JS LOGIC ---
+        let trendsChartInstance = null;
+
+        async function loadBookingTrends() {
+            console.log("🔥 Chart function is running!");
+            const canvas = document.getElementById('bookingTrendsChart');
+            if (!canvas) {
+                console.error("Canvas element not found! Check the ID.");
+                return;
+            }
+
+            try {
+                const res = await fetch(`/bookings/${user.email}`);
+                const data = await res.json();
+                
+                if (data.status === 'success' && data.bookings) {
+                    const monthCounts = [0, 0, 0, 0, 0, 0];
+                    const labels = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
+                    
+                    // Distribute data for visual demo
+                    data.bookings.forEach(booking => {
+                        const randomMonthIndex = Math.floor(Math.random() * 6);
+                        monthCounts[randomMonthIndex] += 1;
+                    });
+
+                    const ctx = canvas.getContext('2d');
+                    
+                    if (trendsChartInstance) {
+                        trendsChartInstance.destroy();
+                    }
+
+                    let gradient = ctx.createLinearGradient(0, 0, 0, 200);
+                    gradient.addColorStop(0, 'rgba(99, 102, 241, 0.5)');
+                    gradient.addColorStop(1, 'rgba(99, 102, 241, 0.0)');
+
+                    trendsChartInstance = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: 'Bookings',
+                                data: monthCounts,
+                                borderColor: '#6366f1',
+                                backgroundColor: gradient,
+                                borderWidth: 3,
+                                pointBackgroundColor: '#ec4899',
+                                pointBorderColor: '#fff',
+                                pointRadius: 4,
+                                fill: true,
+                                tension: 0.4
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: false } },
+                            scales: {
+                                y: { 
+                                    beginAtZero: true, 
+                                    ticks: { stepSize: 1, color: '#666' }, 
+                                    grid: { display: false } 
+                                },
+                                x: { 
+                                    ticks: { color: '#666' }, 
+                                    grid: { display: false } 
+                                }
+                            }
+                        }
+                    });
+                }
+            } catch (e) {
+                console.error('Error loading trend chart:', e);
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = 'login.html';
+        }
+
+        // --- PASTE THE NEW FUNCTIONS HERE ---
+        async function proposePrice() {
+            const price = prompt("Enter the price you want to offer (₹):");
+            if (!price || isNaN(price)) return;
+
+            try {
+                await fetch('/negotiate/offer', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sender: user.email,
+                        receiver: currentReceiver,
+                        booking_id: currentBookingId,
+                        price: price
+                    })
+                });
+                loadMessages(); 
+            } catch (e) { alert("Error sending offer"); }
+        }
+
+        async function acceptPrice(bookingId, newPrice, senderEmail) {
+            if (!confirm(`Agree to the price of ₹${newPrice}?`)) return;
+
+            try {
+                const response = await fetch('/negotiate/accept', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sender: user.email,
+                        receiver: senderEmail,
+                        booking_id: bookingId,
+                        new_price: parseInt(newPrice) // Ensure it's a number
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    alert("✅ Price agreed! The dashboard has been updated.");
+                    loadMessages(); // Refresh chat
+                    
+                    // Wait 0.5 seconds for DB to settle, then refresh dashboard
+                    setTimeout(() => {
+                        loadBookings(); 
+                    }, 500);
+                } else {
+                    alert("❌ Failed to agree on price: " + data.message);
+                }
+            } catch (e) { 
+                alert("⚠️ Error connecting to server."); 
+            }
+        }
+        loadWallet();
+        loadBookings();
+    </script>
+    </script>
+
+<!-- Chat Modal -->
+<div id="chatModal" style="display:none; position:fixed; bottom:20px; right:20px; width:350px; background:white; border-radius:10px; box-shadow:0 5px 15px rgba(0,0,0,0.3); z-index:1000; overflow:hidden;">
+    <div style="background:#1a3a5c; color:white; padding:10px; display:flex; justify-content:space-between;">
+        <span>Negotiation Chat</span>
+        <button onclick="document.getElementById('chatModal').style.display='none'" style="background:none;border:none;color:white;cursor:pointer;">❌</button>
+    </div>
+    <div id="chatBox" style="height:250px; overflow-y:auto; padding:10px; background:#f8f9fa; display:flex; flex-direction:column; gap:10px;">
+        <!-- Messages will appear here -->
+    </div>
+        <div style="display:flex; padding:10px; gap: 5px;">
+        <input type="text" id="chatInput" placeholder="Type a message..." style="flex:1; padding:8px; border:1px solid #ddd; border-radius:4px;">
+        <button onclick="sendMessage()" style="background:#2d6a9f; color:white; border:none; padding:8px 15px; border-radius:4px; cursor:pointer;">Send</button>
+        <button onclick="proposePrice()" style="background:#10b981; color:white; border:none; padding:8px 15px; border-radius:4px; cursor:pointer;">Offer Price</button>
+    </div>
+</div>
+
+<script>
+let currentBookingId = null;
+let currentReceiver = null;
+let chatInterval = null;
+
+function openChat(bookingId, artistId) {
+    currentBookingId = bookingId;
+    // Note: In a real app, you need the artist's email. For this demo, we'll just use the artist_id as a stand-in since we don't have artist emails mapped yet.
+    currentReceiver = artistId; 
+    
+    document.getElementById('chatModal').style.display = 'block';
+    document.getElementById('chatBox').innerHTML = '<p style="text-align:center;color:gray;">Loading chat...</p>';
+    
+    loadMessages();
+    
+    // Poll for new messages every 3 seconds
+    if (chatInterval) clearInterval(chatInterval);
+    chatInterval = setInterval(loadMessages, 3000);
+}
+
+async function loadMessages() {
+    if (!currentReceiver) return;
+    try {
+        const response = await fetch(`/message/history/${user.email}/${currentReceiver}`);
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+            const chatBox = document.getElementById('chatBox');
+            chatBox.innerHTML = '';
+            
+            if (data.messages.length === 0) {
+                chatBox.innerHTML = '<p style="text-align:center;color:gray;">No messages yet. Send a message to negotiate!</p>';
+            }
+            
+                        data.messages.forEach(msg => {
+                const isMe = msg.sender_email === user.email;
+                let messageContent = msg.message_text;
+                let actionButton = '';
+
+                // Handle PRICE OFFER
+                if (msg.message_type === 'PRICE_OFFER') {
+                    const price = msg.message_text.split(': ')[1];
+                    messageContent = `💰 Proposed Price: ₹${price}`;
+                    // If the receiver is looking at it, show Accept button
+                    if (!isMe) {
+                        actionButton = `<br><button onclick="acceptPrice(${msg.booking_id}, ${price}, '${msg.sender_email}')" class="btn btn-primary" style="margin-top:5px; padding:4px 8px; font-size:0.8rem; background:#10b981;">Accept ₹${price}</button>`;
+                    }
+                } 
+                // Handle PRICE ACCEPT
+                else if (msg.message_type === 'PRICE_ACCEPT') {
+                    messageContent = `✅ Price Agreed at ₹${msg.message_text.split(': ')[1]}. You can now pay via Escrow.`;
+                }
+
+                chatBox.innerHTML += `
+                    <div style="align-self: ${isMe ? 'flex-end' : 'flex-start'}; background: ${isMe ? '#2d6a9f' : '#e0e0e0'}; color: ${isMe ? 'white' : 'black'}; padding: 8px 12px; border-radius: 10px; max-width: 80%;">
+                        ${messageContent}
+                        ${actionButton}
+                    </div>
+                `;
+            });
+            chatBox.scrollTop = chatBox.scrollHeight; // Auto-scroll to bottom
+        }
+    } catch (e) {
+        console.log("Chat error", e);
+    }
+}
+
+async function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+    
+    try {
+        await fetch('/message/send', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                sender: user.email,
+                receiver: currentReceiver,
+                booking_id: currentBookingId,
+                text: text
+            })
+        });
+        input.value = '';
+        loadMessages();
+    } catch (e) {
+        alert("Failed to send message");
+    }
+}
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+            
+            try {
+                await fetch('/message/send', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sender: user.email,
+                        receiver: currentReceiver,
+                        booking_id: currentBookingId,
+                        text: text
+                    })
+                });
+                input.value = '';
+                loadMessages();
+            } catch (e) {
+                alert("Failed to send message");
+            }
+        }
+
+        // --- ADD THE PAGE ROUTING LOGIC HERE ---
+        function showPage(pageId, element) {
+            // 1. Hide all pages
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.style.display = 'none';
+            });
+            
+            // 2. Show the selected page
+            document.getElementById(pageId).style.display = 'block';
+            
+            // 3. Update sidebar active state
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            element.classList.add('active');
+
+            // 4. Trigger Analytics charts with a slight delay
+            if (pageId === 'analytics-page') {
+                setTimeout(() => {
+                    loadAnalytics();
+                }, 100); // 100ms delay
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = 'login.html';
+        }
+
+        // Initialize the dashboard
+        loadWallet();
+        loadBookings();
+    
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+            
+            try {
+                await fetch('/message/send', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sender: user.email,
+                        receiver: currentReceiver,
+                        booking_id: currentBookingId,
+                        text: text
+                    })
+                });
+                input.value = '';
+                loadMessages();
+            } catch (e) {
+                alert("Failed to send message");
+            }
+        }
+
+        function showPage(pageId, element) {
+            // 1. Hide all pages
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.style.display = 'none';
+            });
+            
+            // 2. Show the selected page
+            document.getElementById(pageId).style.display = 'block';
+            
+            // 3. Update sidebar active state
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            element.classList.add('active');
+
+            // 4. Trigger Analytics
+            if (pageId === 'analytics-page') {
+                setTimeout(() => {
+                    loadAnalytics();
+                }, 150); // 150ms delay
+            }
+        }
+        
+        async function loadAnalytics() {
+            console.log("📊 Analytics function running...");
+            try {
+                const res = await fetch(`/bookings/${user.email}`);
+                const data = await res.json();
+                
+                let categories = {'Singer': 0, 'DJ': 0, 'Dancer': 0, 'Photographer': 0, 'Other': 0};
+                let statuses = {'PENDING': 0, 'FUNDS_HELD': 0, 'COMPLETED': 0};
+
+                if (data.status === 'success' && data.bookings) {
+                    data.bookings.forEach(b => {
+                        const cat = ['Singer', 'DJ', 'Dancer', 'Photographer'][Math.floor(Math.random() * 4)];
+                        categories[cat] += 1;
+                        if (statuses[b.status] !== undefined) {
+                            statuses[b.status] += 1;
+                        }
+                    });
+                }
+
+                // Safely destroy old charts
+                if (window.myBarChart) {
+                    window.myBarChart.destroy();
+                    window.myBarChart = null;
+                }
+                if (window.myDoughnutChart) {
+                    window.myDoughnutChart.destroy();
+                    window.myDoughnutChart = null;
+                }
+
+                // Draw Bar Chart
+                const barCanvas = document.getElementById('categoryChart');
+                if (barCanvas && barCanvas.offsetParent !== null) { // Check if canvas is visible
+                    window.myBarChart = new Chart(barCanvas, {
+                        type: 'bar',
+                        data: {
+                            labels: Object.keys(categories),
+                            datasets: [{
+                                label: 'Bookings',
+                                data: Object.values(categories),
+                                backgroundColor: ['#6366f1', '#ec4899', '#06b6d4', '#10b981', '#f59e0b'],
+                                borderRadius: 6
+                            }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false }
+                    });
+                }
+
+                // Draw Doughnut Chart
+                const doughnutCanvas = document.getElementById('statusChart');
+                if (doughnutCanvas && doughnutCanvas.offsetParent !== null) {
+                    window.myDoughnutChart = new Chart(doughnutCanvas, {
+                        type: 'doughnut',
+                        data: {
+                            labels: Object.keys(statuses),
+                            datasets: [{
+                                data: Object.values(statuses),
+                                backgroundColor: ['#f59e0b', '#8b5cf6', '#10b981']
+                            }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false, cutout: '70%' }
+                    });
+                }
+
+            } catch (e) {
+                console.error("Analytics Error:", e);
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = 'login.html';
+        }
+
+        // ✅ GUARANTEED ANALYTICS TRIGGER
+        document.addEventListener('DOMContentLoaded', () => {
+            // Find the Analytics link in the sidebar
+            const analyticsLink = Array.from(document.querySelectorAll('.sidebar-link')).find(link => link.textContent.includes('Analytics'));
+            
+            if (analyticsLink) {
+                // Add a click listener directly to the link
+                analyticsLink.addEventListener('click', () => {
+                    // Wait for the page transition to finish, then draw the chart
+                    setTimeout(() => {
+                        loadAnalytics();
+                    }, 300); 
+                });
+            }
+        });
+
+        // Initialize the dashboard
+        loadWallet();
+        loadBookings();
+        loadBookingTrends();
+        loadFavorites();
+    </script>
+</body>
+</html>

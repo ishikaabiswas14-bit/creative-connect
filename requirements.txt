@@ -1,0 +1,13 @@
+Flask
+Flask-CORS
+gunicorn
+mysql-connector-python
+python-dotenv
+scikit-learn
+pandas
+numpy
+joblib
+PyJWT
+Faker
+Flask-SocketIO
+simple-websocket

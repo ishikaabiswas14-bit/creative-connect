@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creative Connect — AI-Powered Booking</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="gradient-blob blob-1"></div>
+        <div class="gradient-blob blob-2"></div>
+        <div class="gradient-blob blob-3"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <div class="logo-icon">🎵</div>
+                <span class="logo-text">Creative<span class="gradient-text">Connect</span></span>
+            </a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link active">Discover</a>
+                <a href="dashboard.html" class="nav-link">Dashboard</a>
+                <a href="#" class="nav-link">How it Works</a>
+            </div>
+            <div class="nav-actions">
+                <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <a href="login.html" class="btn btn-ghost">Login</a>
+                <a href="register.html" class="btn btn-primary">Get Started</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="pulse-dot"></span>
+                <span>AI-Powered Matchmaking • Live Now</span>
+            </div>
+            <h1 class="hero-title">
+                Find the <span class="gradient-text">Perfect Artist</span><br>
+                for Your <span class="gradient-text-2">Next Event</span>
+            </h1>
+            <p class="hero-subtitle">
+                Connect with 10,000+ creative professionals across India.
+                Powered by AI that never misses a beat.
+            </p>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <div class="stat-value" data-count="10000">0</div>
+                    <div class="stat-label">Artists</div>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <div class="stat-value" data-count="5000">0</div>
+                    <div class="stat-label">Venues</div>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <div class="stat-value" data-count="493">0</div>
+                    <div class="stat-label">Cities</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Search Section -->
+    <section class="search-container">
+        <div class="search-card glass">
+            <div class="search-header">
+                <h3><i class="fas fa-magic"></i> AI-Powered Search</h3>
+                <p>Tell us what you need — our AI finds your perfect match</p>
+            </div>
+           <div class="search-form-modern">
+    <div class="input-group">
+        <label><i class="fas fa-user-tie"></i> Category</label>
+        <select id="category">
+            <option value="Singer">🎤 Singer</option>
+            <option value="DJ">🎧 DJ</option>
+            <option value="Dancer">💃 Dancer</option>
+            <option value="Photographer">📸 Photographer</option>
+            <option value="Painter">🎨 Painter</option>
+            <option value="Makeup Artist">💄 Makeup Artist</option>
+            <option value="Chef">👨‍🍳 Chef</option>
+            <option value="Mehndi Artist">🖌️ Mehndi Artist</option>
+        </select>
+    </div>
+    <div class="input-group">
+        <label><i class="fas fa-map-marker-alt"></i> City</label>
+        <select id="city">
+            <option value="Mumbai">Mumbai</option>
+            <option value="Delhi">Delhi</option>
+            <option value="Bangalore">Bangalore</option>
+            <option value="Chennai">Chennai</option>
+            <option value="Hyderabad">Hyderabad</option>
+            <option value="Pune">Pune</option>
+            <option value="Kolkata">Kolkata</option>
+        </select>
+    </div>
+    <div class="input-group">
+        <label><i class="fas fa-rupee-sign"></i> Budget</label>
+        <input type="number" id="budget" placeholder="5000" value="800">
+    </div>
+    <div class="input-group">
+        <label><i class="fas fa-sliders-h"></i> Experience</label>
+        <select id="experienceFilter">
+            <option value="all">Any Experience</option>
+            <option value="0-3">0-3 years</option>
+            <option value="3-7">3-7 years</option>
+            <option value="7+">7+ years</option>
+        </select>
+    </div>
+    <div class="input-group">
+        <label><i class="fas fa-sort"></i> Sort By</label>
+        <select id="sortBy">
+            <option value="match">Best Match</option>
+            <option value="rating">Highest Rated</option>
+            <option value="price_low">Price: Low to High</option>
+            <option value="price_high">Price: High to Low</option>
+        </select>
+    </div>
+    <button onclick="searchArtists()" id="searchBtn" class="btn-search">
+        <span class="btn-search-text">Find Artists</span>
+        <i class="fas fa-arrow-right"></i>
+    </button>
+</div>
+        </div>
+    </section>
+
+    <!-- Results Section -->
+    <section class="results-section">
+        <div class="results-header">
+            <h2 id="resultsTitle">Recommended for You</h2>
+            <div class="results-meta" id="resultsMeta"></div>
+        </div>
+        <div id="results-container" class="results-grid">
+            <div class="empty-state">
+                <div class="empty-icon">🎭</div>
+                <h3>Ready to discover?</h3>
+                <p>Enter your requirements above to see AI-powered recommendations</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="logo-icon">🎵</div>
+                <span>Creative Connect</span>
+            </div>
+            <p>© 2026 Capstone Project | PES University</p>
+        </div>
+    </footer>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

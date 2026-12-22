@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Artist Dashboard — Creative Connect</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-body">
+    <div class="bg-animation">
+        <div class="gradient-blob blob-1"></div>
+        <div class="gradient-blob blob-2"></div>
+    </div>
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">🎵</div>
+            <span>Creative<span class="gradient-text">Connect</span></span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#" class="sidebar-link active"><i class="fas fa-th-large"></i><span>Overview</span></a>
+            <a href="#" class="sidebar-link"><i class="fas fa-calendar-check"></i><span>Bookings</span></a>
+            <a href="#" class="sidebar-link"><i class="fas fa-user"></i><span>My Profile</span></a>
+            <a href="#" class="sidebar-link"><i class="fas fa-shield-alt"></i><span>Verification</span></a>
+            <a href="#" class="sidebar-link"><i class="fas fa-wallet"></i><span>Earnings</span></a>
+            <a href="#" class="sidebar-link"><i class="fas fa-star"></i><span>Reviews</span></a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="user-avatar" id="userAvatar">A</div>
+                <div class="user-info-sidebar">
+                    <div class="user-name" id="userEmailSidebar">Artist</div>
+                    <div class="user-role">Artist</div>
+                </div>
+            </div>
+            <button onclick="logout()" class="logout-btn-sidebar">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="topbar">
+            <div class="topbar-left">
+                <h1>Artist Dashboard 🎤</h1>
+                <p>Manage your bookings, earnings, and profile</p>
+            </div>
+            <div class="topbar-right">
+                <button class="icon-btn" onclick="toggleTheme()"><i class="fas fa-moon"></i></button>
+            </div>
+        </div>
+
+        <!-- Verification Banner -->
+        <div id="verificationBanner" class="verification-banner">
+            <div class="verify-icon">⚠️</div>
+            <div class="verify-content">
+                <strong>Get Verified</strong>
+                <p>Verified artists get 3x more bookings. Submit your documents now.</p>
+            </div>
+            <button class="btn btn-primary" onclick="showVerificationModal()">Verify Now</button>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card stat-card-1">
+                <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                <div class="stat-content">
+                    <div class="stat-label">Total Bookings</div>
+                    <div class="stat-number" id="totalBookings">0</div>
+                </div>
+                <div class="stat-decoration"></div>
+            </div>
+            <div class="stat-card stat-card-2">
+                <div class="stat-icon"><i class="fas fa-rupee-sign"></i></div>
+                <div class="stat-content">
+                    <div class="stat-label">Total Earnings</div>
+                    <div class="stat-number">₹<span id="totalEarnings">0</span></div>
+                </div>
+                <div class="stat-decoration"></div>
+            </div>
+            <div class="stat-card stat-card-3">
+                <div class="stat-icon"><i class="fas fa-star"></i></div>
+                <div class="stat-content">
+                    <div class="stat-label">Avg Rating</div>
+                    <div class="stat-number" id="avgRating">—</div>
+                </div>
+                <div class="stat-decoration"></div>
+            </div>
+            <div class="stat-card stat-card-4">
+                <div class="stat-icon"><i class="fas fa-eye"></i></div>
+                <div class="stat-content">
+                    <div class="stat-label">Profile Views</div>
+                    <div class="stat-number" id="profileViews">0</div>
+                </div>
+                <div class="stat-decoration"></div>
+            </div>
+        </div>
+
+        <!-- Incoming Bookings -->
+        <div class="content-card glass" style="margin-top: 24px;">
+            <div class="card-header">
+                <h3><i class="fas fa-inbox"></i> Incoming Requests</h3>
+            </div>
+            <div id="incomingBookings">
+                <p style="text-align:center;color:var(--text-secondary);padding:40px 0;">Loading...</p>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast-container"></div>
+
+    <script>
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (!user) window.location.href = 'login.html';
+
+        document.getElementById('userEmailSidebar').textContent = user.email;
+        document.getElementById('userAvatar').textContent = user.email.charAt(0).toUpperCase();
+
+        function toggleTheme() {
+            const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+            document.querySelector('.theme-toggle i, .icon-btn i').className = next === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        }
+
+        function showToast(msg, type = 'info') {
+            const c = document.getElementById('toast-container');
+            const t = document.createElement('div');
+            t.className = `toast ${type}`;
+            t.innerHTML = `<span>${msg}</span>`;
+            c.appendChild(t);
+            setTimeout(() => t.remove(), 3000);
+        }
+
+        async function loadArtistData() {
+            try {
+                const res = await fetch(`/bookings/${user.email}`);
+                const data = await res.json();
+                
+                if (data.status === 'success') {
+                    const bookings = data.bookings || [];
+                    document.getElementById('totalBookings').textContent = bookings.length;
+                    
+                    const earnings = bookings
+                        .filter(b => b.status === 'COMPLETED')
+                        .reduce((sum, b) => sum + (b.amount || 0), 0);
+                    document.getElementById('totalEarnings').textContent = earnings.toLocaleString('en-IN');
+
+                    // Show incoming
+                    const container = document.getElementById('incomingBookings');
+                    if (bookings.length > 0) {
+                        container.innerHTML = bookings.map(b => `
+                            <div class="booking-row">
+                                <div class="booking-artist">
+                                    <div class="artist-avatar">${b.venue_name.charAt(0)}</div>
+                                    <div>
+                                        <div class="booking-title">${b.event_type}</div>
+                                        <div class="booking-subtitle">${b.venue_name}</div>
+                                    </div>
+                                </div>
+                                <div class="booking-meta">
+                                    <div class="booking-date">
+                                        <i class="fas fa-calendar"></i>
+                                        ${new Date(b.event_date).toLocaleDateString('en-IN')}
+                                    </div>
+                                    <div class="booking-amount">₹${b.amount.toLocaleString('en-IN')}</div>
+                                    <span class="status-badge status-${b.status.toLowerCase()}">${b.status}</span>
+                                    ${b.status === 'PENDING' ? `
+                                        <button class="btn btn-primary" onclick="acceptBooking(${b.booking_id})" style="font-size:0.8rem;padding:6px 12px;">Accept</button>
+                                        <button class="btn btn-ghost" onclick="rejectBooking(${b.booking_id})" style="font-size:0.8rem;padding:6px 12px;">Reject</button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        `).join('');
+                    } else {
+                        container.innerHTML = '<p style="text-align:center;color:var(--text-secondary);padding:40px 0;">No booking requests yet</p>';
+                    }
+                }
+            } catch (e) {
+                console.log('Error:', e);
+            }
+        }
+
+        async function acceptBooking(id) {
+            try {
+                await fetch(`/booking/${id}/CONFIRMED`, { method: 'PUT' });
+                showToast('✅ Booking accepted!', 'success');
+                loadArtistData();
+            } catch (e) {
+                showToast('Error accepting booking', 'error');
+            }
+        }
+
+        async function rejectBooking(id) {
+            try {
+                await fetch(`/booking/${id}/CANCELLED`, { method: 'PUT' });
+                showToast('Booking rejected', 'warning');
+                loadArtistData();
+            } catch (e) {
+                showToast('Error rejecting booking', 'error');
+            }
+        }
+
+        function showVerificationModal() {
+            alert('Verification submission coming soon! Upload your ID, video, and portfolio for verification.');
+        }
+
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = 'login.html';
+        }
+
+        loadArtistData();
+    </script>
+</body>
+</html>
