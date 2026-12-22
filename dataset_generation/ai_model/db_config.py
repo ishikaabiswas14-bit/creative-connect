@@ -18,3 +18,7 @@ DB_CONFIG = {
     "ssl_verify_cert": True,
     "connection_timeout": 15,
 }
+print("DEBUG DB_HOST:", repr(os.getenv("DB_HOST")))
+print("DEBUG DB_USER:", repr(os.getenv("DB_USER")))
+_pw = os.getenv("DB_PASSWORD") or ""
+print("DEBUG DB_PASSWORD length:", len(_pw), "first/last are space?", _pw[:1].isspace(), _pw[-1:].isspace())
